@@ -1,0 +1,258 @@
+\documentclass{article}
+
+\PassOptionsToPackage{numbers}{natbib}
+\usepackage[dblblindworkshop, final]{neurips_2026}
+\workshoptitle{I Can't Believe It's Not Better (ICBINB): Failure Modes of AI in Biology}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{multirow}
+\usepackage{float}
+\setlength{\emergencystretch}{2em}
+
+\title{Sequence-Derived Representations versus Pfam-Domain Content for Biosynthetic Gene Cluster Retrieval}
+
+\author{%
+Rustambek Urokov \qquad Asifullah Khan \qquad Farhod Eshboyev \\[0.3em]
+Dovud Asadov \qquad Sejuti Rahman \qquad Dilafruz Kushokova \\[0.5em]
+\textnormal{IDROCK AI Lab, New Uzbekistan University, Tashkent, Uzbekistan}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Retrieving BGCs related to those of a known producer can be regarded as a representation-learning objective. We hypothesize that ESM-2 sequence-derived representations of BGCs can improve retrieval beyond the Pfam-domain content metric. Our toolkit is the following: group-disjoint train, validation, and test assignments, validation-frozen model selection, five seeds, and family-level paired inference. Of 6,953 atlas BGCs from 182 deduplicated \textit{Streptomyces griseus} genome accessions, 5,325 silver-labeled BGCs are split into 98 training, 21 validation, and 21 test reference groups. Of the test reference groups, 16 are eligible for retrieval diagnostics. Pfam Jaccard scored Recall@50 of 0.8788, while Pfam-augmented BGC-SetNet scored 0.8472. The combination of ESM and Pfam-augmented BGC-SetNet scored 0.8769. A weighted Pfam Jaccard obtained a slightly higher score of 0.8789, which has a negligible difference compared to unweighted Pfam Jaccard. Our results do not support the claim that sequence-derived representations can recover alternative biosynthetic pathways on this benchmark. Instead, explicit Pfam remains the major signal for this objective.  Our results define the curation and pathway-level validation processes that are necessary for a more robust biological test.
+\end{abstract}
+
+\section{Introduction}
+
+Biosynthetic gene clusters (BGCs) consist of co-localized genes encoding enzymes which can be involved in biosynthesis of specialized metabolites. Given a known producer, retrieval systems should prioritize candidate BGCs that share relevant biosynthetic information, including divergent gene content. While these candidates are suitable for further investigation, computational similarity alone does not necessarily imply that they produce the same product through a different pathway.
+
+
+
+Current domain-content methods include strong BGC-comparison baselines. While BiG-SCAPE combines domain-content similarity, domain duplication, and adjacency information \cite{navarro2020}, antiSMASH Known-ClusterBlast uses domain information \cite{blin2021}. We use maximum Pfam Jaccard and treat it as a simple Pfam-content baseline. Protein language models (PLMs) provide sequence-derived representations. ESM-2 representations are generated from protein sequences \cite{lin2023}, but should not be treated as structural measurements.
+
+We evaluate Pfam-augmented BGC-SetNet with a fixed group-disjoint split and then test two strategies to improve the representation: feeding the model with BGC-level Pfam inventory used by the baseline and learning weights for Pfam domains.
+
+
+Our contributions are:
+\begin{enumerate}
+    \item a reproducible group-disjoint framework for evaluating BGC retrieval that specifies unknown candidates, reference construction, and family-level inference;
+    \item a comparison of frozen ESM-2 representations, attention-based aggregation, and explicit Pfam-domain content;
+    \item a differentiable weighted-Pfam Jaccard model trained only on labels from the training families; and
+    \item an empirical analysis of the benchmark, illustrating that explicit Pfam-domain content performs better than the sequence-derived representations. The ESM plus Pfam-augmented BGC-SetNet ensemble shows small, statistically unsupported gains in several secondary metrics.
+\end{enumerate}
+
+\section{Related Work}
+
+\paragraph{BGC comparison.}
+For BGC comparison, antiSMASH and BiG-SCAPE utilize gene-content evidence. Our Pfam baseline uses only the set of Pfam identifiers associated with each BGC. As a result, it does not include BiG-SCAPE's duplication and adjacency terms. Another related work, BiG-SLiCE, is designed to compare families at large scale \cite{kautsar2021}.
+
+\paragraph{Sequence-derived BGC representations.}
+ESM-2 is a model trained on protein sequences that produces general sequence representations. Set Transformers use permutation-invariant attention mechanisms, like ISAB for differently sized sets \cite{lee2019}. Similarly, BGC-MAC / BGC-MAP utilize sequence representations for BGC classification and product matching, which are supervised prediction and cross-modal matching tasks, respectively \cite{lu2026}. The model predicts a BGC class or associates it with a molecular product representation. Our objective is different. Given a set of known producer BGCs, we rank other BGCs using BGC-side information and check if members of the same proxy group are retrieved. This distinction illustrates that strong performance in classification and product matching does not necessarily imply an advantage over explicit domain-content similarity for BGC-BGC retrieval.
+
+
+\section{Methods}
+
+\subsection{Data and labels}
+
+Our dataset consists of 6,953 BGCs from 182 deduplicated \textit{Streptomyces griseus} genomes. Of these, 5,325 have silver assignments to MIBiG reference groups \cite{terlouw2023}. We use them only to evaluate the retrieval system. They cannot be treated as evidence of a biosynthetic pathway or as direct product identities.
+
+
+\subsection{Group-disjoint split and retrieval protocol}
+
+Before model training, pair construction, or query generation, reference groups are split into training, validation, and test sets. This results in 4,211 training BGCs in 98 groups, 676 validation BGCs in 21 groups, and 438 test BGCs in 21 groups. The test groups are excluded from the entire pipeline, including Phase 1, Phase 2, validation-based score selection, and checkpoint selection. For each qualified test group four references are sampled, and only 16 test groups consist of more than 4 members.
+
+For each group, we sample 100 deterministic query draws. We remove four sampled references from the candidate database, where remaining same-group members are positives. We mark unlabeled BGCs as unknown. For each query, all non-reference BGCs in the 438-BGC test set are ranked. Tied scores are handled using expected tie-aware metrics. The reported confidence intervals are 95\% bootstrap intervals over the 16 eligible families.
+
+\subsection{Sequence-derived model}
+
+After processing genes through the ESM-2 model, we feed our sequence-derived model frozen 1,280-dimensional ESM-2 gene embeddings, normalized relative gene positions, and padding masks. Additional information, like product labels, activity labels, sequence-alignment statistics, and product-class indicators are excluded from model inputs. Pfam-augmented BGC-SetNet also receives a BGC-level Pfam inventory over a 2,218-token vocabulary built only from training BGCs, including padding and unknown tokens. The raw ESM baseline is calculated by normalizing the mean of the gene embeddings.
+
+
+Our model, BGC-SetNet, is a Set Transformer with two induced self-attention blocks, 32 inducing points, and eight heads, followed by multihead attention pooling. In Phase 1, we mask 15\% of gene embeddings. Let $H'_i$ denote the contextual state of a masked gene. Then, the reconstruction before pooling is performed as
+\begin{equation}
+    \widehat{\mathbf e}_i=W_{\mathrm{dec}}H'_i+\mathbf b_{\mathrm{dec}},
+\end{equation}
+where the decoder maps to the frozen 1,280-dimensional ESM-2 space. Phase 1 uses training BGCs only. Phase 2 optimizes a family-aware contrastive objective on training groups. Five seeds are used: 20260810--20260814.
+
+The validation-selected ensemble combines the learned Pfam-augmented BGC-SetNet cosine score and raw ESM cosine score. The validation-selected ensemble coefficients on the BGC-SetNet + Pfam score were $0.1, 0.1, 0.1, 0.2,$ and $0.4$ across the five seeds; test scores were never used to select them.
+
+\subsection{Pfam and weighted-Pfam scores}
+
+For BGCs $A$ and $B$, the unweighted baseline is
+\begin{equation}
+J(A,B)=\frac{|P_A\cap P_B|}{|P_A\cup P_B|},
+\end{equation}
+where $P_A$ and $P_B$ are their Pfam-identifier sets. The retrieval score is the maximum similarity between a candidate and the sampled references.
+
+To test whether domain importance, rather than domain identity alone, could improve retrieval, we learn nonnegative domain weights $w_k$ using only training-family labels. The differentiable score is
+\begin{equation}
+J_w(A,B)=\frac{\sum_k w_k\min(P_A(k),P_B(k))}{\sum_k w_k\max(P_A(k),P_B(k))},
+\end{equation}
+where $P_A(k)\in\{0,1\}$. The domain vocabulary is built from training BGCs only; validation and test-only domains map to an unknown token. Checkpoint selection uses validation Recall@50, and the final test score is direct weighted Jaccard without post-hoc tuning.
+
+\subsection{Statistical analysis}
+
+For each method, seed results are averaged within each held-out family before inference. Thus each paired test contains one observation per family, not family-by-seed, query, or BGC rows. We use an exact two-sided Wilcoxon signed-rank sign-flip enumeration after removing numerical zero differences. Comparisons are made against unweighted Pfam Jaccard. The 16-family effective sample size is reported explicitly; no seed flattening is used.
+
+\section{Results}
+
+\subsection{Final held-out results}
+
+Table~\ref{tab:final_results} reports the canonical five-seed aggregate. Pfam Jaccard and weighted Pfam are the strongest methods on the primary Recall@50 metric and are numerically indistinguishable. Pfam-augmented BGC-SetNet is lower than Pfam, while the ESM plus Pfam-augmented BGC-SetNet ensemble is close but lower.
+
+\begin{table}[H]
+\caption{Final retrieval results under the group-disjoint split on 16 eligible held-out silver groups. Each cell shows the mean on the first line and the 95\% family-bootstrap interval below it, after averaging five seeds within each family.}
+\label{tab:final_results}
+\centering
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & R@50 & MRR & MAP & nDCG@50 \\
+\midrule
+Raw ESM & \shortstack{0.7946\\[-1pt]{\scriptsize[0.711,\,0.870]}} & \shortstack{0.2550\\[-1pt]{\scriptsize[0.171,\,0.348]}} & \shortstack{0.7251\\[-1pt]{\scriptsize[0.613,\,0.837]}} & \shortstack{0.8078\\[-1pt]{\scriptsize[0.724,\,0.889]}} \\
+BGC-SetNet + Pfam & \shortstack{0.8472\\[-1pt]{\scriptsize[0.776,\,0.912]}} & \shortstack{0.2786\\[-1pt]{\scriptsize[0.180,\,0.391]}} & \shortstack{0.7771\\[-1pt]{\scriptsize[0.661,\,0.884]}} & \shortstack{0.8502\\[-1pt]{\scriptsize[0.772,\,0.923]}} \\
+Pfam Jaccard & \shortstack{0.8788\\[-1pt]{\scriptsize[0.815,\,0.938]}} & \shortstack{0.3071\\[-1pt]{\scriptsize[0.195,\,0.432]}} & \shortstack{0.8480\\[-1pt]{\scriptsize[0.752,\,0.934]}} & \shortstack{0.9042\\[-1pt]{\scriptsize[0.846,\,0.958]}} \\
+\shortstack{ESM + BGC-SetNet\\+ Pfam} & \shortstack{0.8769\\[-1pt]{\scriptsize[0.813,\,0.936]}} & \shortstack{0.3096\\[-1pt]{\scriptsize[0.197,\,0.435]}} & \shortstack{0.8503\\[-1pt]{\scriptsize[0.756,\,0.934]}} & \shortstack{0.9058\\[-1pt]{\scriptsize[0.849,\,0.957]}} \\
+Weighted Pfam & \shortstack{0.8789\\[-1pt]{\scriptsize[0.814,\,0.939]}} & \shortstack{0.3069\\[-1pt]{\scriptsize[0.195,\,0.436]}} & \shortstack{0.8477\\[-1pt]{\scriptsize[0.749,\,0.933]}} & \shortstack{0.9040\\[-1pt]{\scriptsize[0.846,\,0.958]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_final_summary.pdf}
+\caption{Final five-seed Recall@50 results with 95\% family-bootstrap intervals. All values are generated from the canonical aggregate, not manually entered figure data.}
+\label{fig:final_summary}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_final_metrics.pdf}
+\caption{Final five-seed results across Recall@50, MRR, MAP, and nDCG@50. Explicit Pfam content remains the dominant signal; weighted Pfam Jaccard does not materially change the baseline.}
+\label{fig:final_metrics}
+\end{figure}
+
+\subsection{Family-level comparisons}
+
+The ESM plus Pfam-augmented BGC-SetNet ensemble has a Recall@50 difference of $-0.00198$ relative to Pfam Jaccard (exact $p=0.625$; 2 wins, 12 ties, 2 losses). Weighted Pfam Jaccard has a difference of $+0.00003$ (exact $p=0.50$; 2 wins, 14 ties, 0 losses). These are not meaningful improvements.
+
+\begin{table}[H]
+\caption{Exact paired family-level comparisons over 16 eligible test groups. Each observation is a five-seed family mean.}
+\label{tab:final_statistics}
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Comparison & Metric & $\Delta$ & Wins/Ties/Losses & Raw $p$ & Holm $p$ \\
+\midrule
+Ensemble vs. Pfam & Recall@50 & -0.00198 & 2/12/2 & 0.625 & 1.000 \\
+Ensemble vs. Pfam & MRR & +0.00250 & 8/3/5 & 0.206 & -- \\
+Ensemble vs. Pfam & MAP & +0.00230 & 7/5/4 & 0.765 & -- \\
+Ensemble vs. Pfam & nDCG@50 & +0.00161 & 4/8/4 & 0.844 & -- \\
+Weighted Pfam vs. Pfam & Recall@50 & +0.00003 & 2/14/0 & 0.500 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_final_family_scatter.pdf}
+\caption{Per-family Recall@50 compared with Pfam Jaccard. The diagonal denotes parity. The learned ESM plus Pfam-augmented BGC-SetNet ensemble does not systematically exceed Pfam, and weighted Pfam is almost identical to the unweighted score.}
+\label{fig:final_scatter}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_final_distribution.pdf}
+\caption{Distribution of family-level Recall@50 across the 16 eligible held-out groups. The plot uses family means after averaging five seeds; horizontal markers denote the median.}
+\label{fig:final_distribution}
+\end{figure}
+
+\section{Failure analysis and limitations}
+
+The primary negative result is direct: on this group-disjoint proxy retrieval task, neither the learned Pfam-augmented BGC-SetNet nor its validation-selected ensemble exceeds Pfam Jaccard on Recall@50, and weighted Pfam differs from unweighted Pfam by only 0.00003. These comparisons establish a null primary-metric result, but they do not identify a causal mechanism for it.
+
+Low Pfam Jaccard is an operational measure of divergent Pfam-domain content relative to the selected references. It does not establish a different biosynthetic pathway, a shared product, or a true alternative producer. The current benchmark is therefore suitable for candidate prioritization, not pathway discovery claims.
+
+The principal limitations are silver labels rather than curated product identities, the missing machine-verifiable taxonomy manifest, and the small effective test size of 16 eligible families. The 16-family unit is a real power limitation: it supports transparent paired inference but makes small performance differences difficult to distinguish from sampling variation. We therefore report family-level effect sizes and confidence intervals and do not flatten seeds or query draws to increase the apparent sample size. A larger grouped cross-validation study would be useful, but it would require fold-specific retraining and validation and is outside the present fixed-holdout experiment. Because no independently adjudicated gold subset is available, we do not assign a numerical error rate to the silver labels; the reported metrics should be interpreted as performance against the proxy grouping used to construct this benchmark. The results also compare query-time scoring after Pfam and ESM preprocessing; they should not be described as a full antiSMASH runtime comparison. Finally, the weighted-Pfam model learns from the same domain inventory as the baseline, so its near-equivalence is diagnostic rather than evidence of independent biological validation.
+
+\section{Discussion}
+
+The central finding is not that sequence-derived representations are universally ineffective. On this controlled benchmark, the tested learned representation variants do not surpass the explicit-domain baseline on the primary metric, and learning domain weights reproduces rather than improves standard Jaccard. The benchmark therefore provides a useful diagnostic for separating representation-learning gains from information already present in domain annotations.
+
+This result clarifies what a stronger alternative-pathway study would require: curated product identities, a complete taxonomy and provenance manifest, pathway-level or gene-neighborhood features, and a new untouched grouped evaluation. Future models should be evaluated against the explicit-domain baseline rather than described as discovering alternative routes from low-overlap scores alone.
+
+\section{Conclusion}
+
+We present a reproducible five-seed evaluation framework for sequence-derived BGC retrieval. On 6,953 atlas BGCs and 16 eligible held-out silver groups, Pfam-based methods remain the strongest practical baselines. Neither the Pfam-augmented BGC-SetNet nor its validation-selected ESM plus Pfam-augmented BGC-SetNet ensemble provides a supported improvement, and a differentiable weighted-Pfam generalization is effectively identical to standard Pfam Jaccard. The correct biological interpretation is gene-content diversity relative to references, not proof of alternative biosynthetic pathways. The protocol and aggregate result artifacts provide a useful baseline for future work with curated labels and pathway-level evidence.
+
+\section{Ethics, reproducibility, and LLM disclosure}
+
+The study uses microbial genome and BGC annotations, not human-subject data or personally identifiable information. Its principal risk is scientific over-interpretation: retrieval scores could be mistaken for evidence of shared products or alternative pathways. We mitigate this by limiting claims to the proxy retrieval benchmark, using group-disjoint evaluation, reporting family-level uncertainty, and documenting the silver-label limitation. Computational outputs should be followed by expert biological validation before experimental decisions.
+
+The protocol fixes group-disjoint splits before training; uses five optimization seeds; and selects checkpoints and ensemble coefficients on validation data only. The retained configuration records 30 and 100 maximum epochs for Phases 1 and 2, respectively, batch groups of 16, learning rate 0.0003, weight decay 0.01, and contrastive temperature 0.07. Large raw genomes, generated atlas tables, and frozen ESM-2 embeddings are not included in the lightweight artifact package.
+
+Large language models were used only for editorial assistance in drafting and revising prose. They were not used to generate experimental data, perform statistical analyses, select results, or make scientific claims without author verification.
+
+\section*{Code and Data Availability}
+Manuscript source, the curated data-preparation pipeline, aggregate-analysis and figure-generation code, and compact family-level result artifacts are available at \url{https://github.com/det3ctiv3/bgc_setnet}. Final five-seed Pfam-augmented BGC-SetNet and weighted-Pfam checkpoints, per-seed configurations, Pfam vocabularies, evaluation metadata, and a model card are available at \url{https://huggingface.co/whiteh4t/bgc-setnet}.
+
+\begin{ack}
+This research used the GPU computing resources of the IDROCK AI Lab at New Uzbekistan University (Tashkent, Uzbekistan), provided under IDROCK compute allocation \textbf{[PROJECT-ID]}~\cite{idrock2026cluster}. The authors declare no competing interests. The work received no external financial support beyond the stated compute allocation.
+\end{ack}
+
+\bibliographystyle{plain}
+\begin{thebibliography}{20}
+\bibitem{blin2021} Blin, K. et al. (2021). antiSMASH 6.0: improving cluster detection and comparison capabilities. \textit{Nucleic Acids Research}, 49(W1), W29--W35. doi:10.1093/nar/gkab335.
+\bibitem{navarro2020} Navarro-Mu\~{n}oz, J.C. et al. (2020). A computational framework to explore large-scale biosynthetic diversity. \textit{Nature Chemical Biology}, 16(1), 60--68. doi:10.1038/s41589-019-0400-9.
+\bibitem{kautsar2021} Kautsar, S.A. et al. (2021). BiG-SLiCE: A highly scalable tool maps the diversity of 1.2 million biosynthetic gene clusters. \textit{GigaScience}, 10(1), giaa154. doi:10.1093/gigascience/giaa154.
+\bibitem{lu2026} Lu, K., Li, M., Geng, H., Xu, W., Chen, M., Fu, T.-M., Luesch, H., Ding, Y., and Xie, W.J. (2026). BGC-MAC and BGC-MAP: Attention-Based Models for Biosynthetic Gene Cluster Classification and Product Matching. \textit{Journal of Chemical Information and Modeling}, 66(1), 138--151. doi:10.1021/acs.jcim.5c02082.
+\bibitem{lin2023} Lin, Z. et al. (2023). Evolutionary-scale prediction of atomic-level protein structure with a language model. \textit{Science}, 379(6637), 1123--1130. doi:10.1126/science.ade2574.
+\bibitem{lee2019} Lee, J. et al. (2019). Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks. In \textit{Proceedings of the 36th International Conference on Machine Learning}, volume 97 of \textit{Proceedings of Machine Learning Research}, pages 3744--3753.
+\bibitem{terlouw2023} Terlouw, B.R. et al. (2023). MIBiG 3.0: a community-driven effort to annotate experimentally validated biosynthetic gene clusters. \textit{Nucleic Acids Research}, 51(D1), D603--D610. doi:10.1093/nar/gkac1049.
+\bibitem{idrock2026cluster} IDROCK AI Lab (2026). \textit{IDROCK GPU Computing Cluster}. \url{https://idrock.uz}. IDROCK AI Lab, New Uzbekistan University, Tashkent, Uzbekistan.
+\end{thebibliography}
+
+\appendix
+\section{Dataset and experimental configuration}
+\begin{table}[H]
+\caption{Dataset and experimental configuration summary.}
+\centering
+\small
+\begin{tabular}{lr}
+\toprule
+Statistic & Value \\
+\midrule
+Total atlas BGCs & 6,953 \\
+Silver assigned BGCs & 5,325 \\
+Train / validation / test BGCs & 4,211 / 676 / 438 \\
+Train / validation / test groups & 98 / 21 / 21 \\
+Eligible held-out groups & 16 \\
+References per query & 4 \\
+Query draws per group & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The final aggregate artifacts record split hash:
+\begin{center}
+\small\texttt{dc26fae17e54fd2ad41a9e10353b3da3}\\
+\texttt{e0aacf3144b64f6ee62e8341b4360555}
+\end{center}
+ESM plus Pfam-augmented BGC-SetNet runs use the two-phase configuration described above with five seeds. Weighted-Pfam runs use the same group split, a training-only 2,218-token Pfam vocabulary including padding and unknown tokens, direct differentiable weighted-Jaccard training, validation checkpoint selection, and direct test scoring.
+
+\end{document}
