@@ -1,6 +1,6 @@
 # Final-Paper Checkpoint Manifest
 
-Status: the exact final-paper checkpoint files are not present locally. Do not upload the available July checkpoints as paper models.
+Status: the exact final-paper checkpoints were recovered, SHA-256 verified, and converted to tensor-only release artifacts. The historical July checkpoints remain excluded from the paper release.
 
 All reported runs use split SHA-256:
 
@@ -26,8 +26,12 @@ All reported runs use split SHA-256:
 | 20260813 | 6b765c5fe7ef210f25dbaeeca07a7cff4b14afe8b6fdcf0c84526eb073af34e5 |
 | 20260814 | 5e3265698ddc99c51ba263e5c55a008a962f288258fe0d6dd647bbbfd2be8553 |
 
-## Required Before Hugging Face Publication
+## Verified release
 
-Recover all ten checkpoints from the original DGX archive and verify every hash above. Also recover the exact v5/v6 training and inference source, phase-1 provenance, model configuration, 2,218-token training-only Pfam vocabulary including PAD/UNK mapping, preprocessing specification, frozen split manifest, and artifact licensing.
+All ten exact final checkpoints were recovered from the DGX archive, verified against the SHA-256 values above, and converted to tensor-only `model.safetensors` files. The released Hugging Face package also contains the exact v5/v6 source snapshot, model configurations, training-only Pfam vocabularies, per-seed evaluation artifacts, and canonical aggregate results.
+
+The frozen split manifest is `hf_release/model_repo/source/data/manifests/silver_split.csv`; its SHA-256 equals the split hash above. The matching summary is `silver_split_summary.json`.
+
+The historical July checkpoints remain excluded from the paper release because they consume features disallowed by the final protocol.
 
 All five seeds must be released. Selecting a seed using held-out test performance would be post-hoc model selection.
