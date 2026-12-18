@@ -1,0 +1,29 @@
+\begin{table}[t]
+\caption{Paired family-level differences from Pfam Jaccard (max) over 16 families: mean difference with 95\% paired bootstrap interval below it, wins/ties/losses, exact two-sided signed-rank $p$ with zero differences removed, and in parentheses the smallest $p$ attainable with the non-zero differences. All ESM-2 650M-derived rows use full-length ESM-2 embeddings (E7).}
+\label{tab:e7_paired_secondary}
+\centering
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{MAP} & \multicolumn{3}{c}{R$_{\mathrm{norm}}$@50} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Method & $\Delta$ & W/T/L & $p$ ($p_{\min}$) & $\Delta$ & W/T/L & $p$ ($p_{\min}$) \\
+\midrule
+Raw ESM (mean) & $-$0.1236 & 1/0/15 & 0.000 (0.000) & $-$0.0836 & 1/4/11 & 0.009 (0.000) \\
+ & {\scriptsize [$-$0.1951,\,$-$0.0609]} &  &  & {\scriptsize [$-$0.1620,\,$-$0.0170]} &  &  \\[2pt]
+Raw ESM (max) & $-$0.0813 & 2/0/14 & 0.001 (0.000) & $-$0.0573 & 2/6/8 & 0.160 (0.002) \\
+ & {\scriptsize [$-$0.1326,\,$-$0.0360]} &  &  & {\scriptsize [$-$0.1275,\,+0.0042]} &  &  \\[2pt]
+SetNet, no Pfam (mean) & $-$0.0952 & 0/0/16 & 0.000 (0.000) & $-$0.0500 & 1/6/9 & 0.037 (0.002) \\
+ & {\scriptsize [$-$0.1474,\,$-$0.0493]} &  &  & {\scriptsize [$-$0.1053,\,$-$0.0046]} &  &  \\[2pt]
+SetNet, no Pfam (max) & $-$0.0721 & 2/0/14 & 0.002 (0.000) & $-$0.0420 & 2/6/8 & 0.105 (0.002) \\
+ & {\scriptsize [$-$0.1216,\,$-$0.0335]} &  &  & {\scriptsize [$-$0.1054,\,+0.0059]} &  &  \\[2pt]
+SetNet + Pfam (mean) & $-$0.0908 & 1/1/14 & 0.001 (0.000) & $-$0.0388 & 2/7/7 & 0.129 (0.004) \\
+ & {\scriptsize [$-$0.1510,\,$-$0.0383]} &  &  & {\scriptsize [$-$0.0891,\,+0.0001]} &  &  \\[2pt]
+SetNet + Pfam (max) & $-$0.0659 & 1/1/14 & 0.001 (0.000) & $-$0.0232 & 2/7/7 & 0.301 (0.004) \\
+ & {\scriptsize [$-$0.1269,\,$-$0.0226]} &  &  & {\scriptsize [$-$0.0601,\,+0.0067]} &  &  \\[2pt]
+Ensemble: SetNet + Pfam & $-$0.0018 & 5/5/6 & 0.700 (0.001) & $-$0.0036 & 2/9/5 & 0.469 (0.016) \\
+ & {\scriptsize [$-$0.0098,\,+0.0063]} &  &  & {\scriptsize [$-$0.0115,\,+0.0038]} &  &  \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}

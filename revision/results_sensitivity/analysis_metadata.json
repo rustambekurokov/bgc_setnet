@@ -1,0 +1,24 @@
+{
+  "runs": [
+    "revision/runs/eval_sensitivity"
+  ],
+  "baseline": "pfam_jaccard_max",
+  "methods": null,
+  "bootstrap_samples": 20000,
+  "holm_scope": [
+    "ensemble",
+    "fusion_raw_esm_pfam",
+    "setnet_pfam",
+    "setnet_pfam_refmax",
+    "weighted_pfam_retrained"
+  ],
+  "holm_metric": "recall@50",
+  "families": 8,
+  "seeds": [
+    20260810,
+    20260811,
+    20260812,
+    20260813,
+    20260814
+  ]
+}

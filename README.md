@@ -2,23 +2,26 @@
 
 Analysis code, result artifacts, and manuscript source for:
 
-> Sequence-Derived Representations versus Pfam-Domain Content for Biosynthetic Gene Cluster Retrieval
+> ESM-2 650M-Derived Representations versus Pfam-Domain Content for Biosynthetic Gene Cluster Retrieval
 
 This repository reports a group-disjoint, five-seed evaluation of biosynthetic gene cluster (BGC) retrieval in a *Streptomyces griseus* species-family atlas. The central result is negative but informative: explicit Pfam-domain content remains the strongest signal on this benchmark.
 
 ## Final Results
 
-The effective inference unit is the held-out family (n = 16). Values below are five-seed family means.
+The effective inference unit is the held-out family (n = 16). Values below are five-seed family means from the second preprint version (`revision/results/summary.csv`). MRR is the standard first-hit MRR; the first version reported the mean reciprocal rank over all positives under that name (Appendix A of the manuscript gives both).
 
 | Method | Recall@50 | MRR | MAP | nDCG@50 |
 | --- | ---: | ---: | ---: | ---: |
-| Raw ESM mean | 0.7946 | 0.2550 | 0.7251 | 0.8078 |
-| BGC-SetNet + Pfam | 0.8472 | 0.2786 | 0.7771 | 0.8502 |
-| Pfam Jaccard | 0.8788 | 0.3071 | 0.8480 | 0.9042 |
-| ESM + BGC-SetNet + Pfam | 0.8769 | 0.3096 | 0.8503 | 0.9058 |
-| Weighted Pfam Jaccard | 0.8789 | 0.3069 | 0.8477 | 0.9040 |
+| Pfam Jaccard (max) | 0.879 | 0.935 | 0.848 | 0.904 |
+| Weighted Pfam, original | 0.879 | 0.934 | 0.848 | 0.904 |
+| Weighted Pfam, retrained (validation-selected LR) | 0.872 | 0.935 | 0.847 | 0.903 |
+| Raw ESM (mean) | 0.795 | 0.880 | 0.725 | 0.808 |
+| BGC-SetNet, no Pfam (mean) | 0.831 | 0.885 | 0.755 | 0.834 |
+| BGC-SetNet + Pfam (mean) | 0.847 | 0.898 | 0.777 | 0.850 |
+| Ensemble: BGC-SetNet + Pfam | 0.877 | 0.939 | 0.850 | 0.906 |
+| Fusion: raw ESM + Pfam | 0.877 | 0.941 | 0.847 | 0.905 |
 
-Weighted Pfam exceeds unweighted Pfam by only 0.00003 Recall@50 (p = 0.50). The ESM plus Pfam-augmented BGC-SetNet ensemble is lower by 0.00198 (p = 0.625). Neither difference supports an improvement claim.
+In its original configuration the weighted-Pfam scorer never left its initialization; retrained with a validation-selected learning rate it does not improve on unweighted Pfam Jaccard. Neither the sequence-only BGC-SetNet nor either fusion supports an improvement claim.
 
 ## Release Scope
 
@@ -29,7 +32,8 @@ This release contains:
 - `build_final_results.py`: aggregation, bootstrap intervals, and exact paired tests.
 - `plot_final_results.py`: deterministic regeneration of the four manuscript figures.
 - `results/dgx_final/`: compact canonical aggregate and per-seed family results.
-- `paper/main.tex`: canonical manuscript source.
+- `revision/`: code, pre-specified protocol (`PROTOCOL.md`, `GROUPED_CV_PROTOCOL.md`), configs, and compact results for the second preprint version: corrected metrics, weighted-Pfam learning-rate selection, sequence-only BGC-SetNet, raw-ESM fusion, full-length ESM-2 embeddings, label sensitivity, and atlas reconstruction.
+- `paper/main.tex`, `paper/sections/`, `paper/tables/`: canonical manuscript source.
 - `paper/fig_final_*.pdf`: figures generated from the canonical result tables.
 - `CHECKPOINTS.md`: expected source checkpoint hashes used to verify the public Hugging Face release.
 
@@ -52,6 +56,8 @@ The committed results/dgx_final/ tables are sufficient for plot_final_results.py
 ## Reproduce Data Preparation
 
 The curated upstream data pipeline is documented in `bioinformatics/README.md`. In short, genome assemblies are processed with DeepBGC, protein hits are compared against MIBiG with BLASTp, atlas/discovery tables are generated with `bioinformatics/scripts/build_atlas_tables.py`, and frozen ESM-2 gene embeddings are computed with `esm2_inference.py`. The large generated inputs and outputs are not stored in Git; model checkpoints and per-seed evaluation artifacts are on Hugging Face: https://huggingface.co/whiteh4t/bgc-setnet.
+
+The `revision/` scripts import the model package from the Hugging Face release; download it to `hf_release/` at the repository root first. Paths in `revision/configs/` are relative to that config directory.
 
 Build the manuscript from the canonical paper directory:
 

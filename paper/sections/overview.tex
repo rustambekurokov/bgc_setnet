@@ -1,0 +1,40 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize,
+              text width=3.3cm, minimum height=10mm, inner sep=2pt},
+  data/.style={box, fill=gray!10},
+  model/.style={box, fill=blue!7},
+  eval/.style={box, fill=orange!10},
+  arrow/.style={-{Latex[length=1.6mm]}, thick},
+  supervise/.style={-{Latex[length=1.6mm]}, thick, dashed, gray}
+]
+% Row 1: data pipeline
+\node[data] (genomes) at (0,0)     {182 \textit{S.~griseus} assemblies (NCBI, GCF preferred)};
+\node[data] (deepbgc) at (4.15,0)  {DeepBGC 0.1.0, score $\ge 0.7$ (Prodigal, hmmscan)};
+\node[data] (blast)   at (8.3,0)   {BLASTp vs MIBiG 3.1 proteins, coverage $\ge 50\%$};
+\node[data] (atlas)   at (12.45,0) {Atlas: mean identity $\ge 40\%$\\6{,}953 BGCs};
+% Row 2: features, split, labels
+\node[model] (features) at (4.15,-1.75) {Per-BGC features: Pfam inventory; ESM-2 650M per protein};
+\node[data]  (split)    at (8.3,-1.75)  {Groups $\ge 3$: 140 / 5{,}325 BGCs; split 98 / 21 / 21};
+\node[data]  (labels)   at (12.45,-1.75){Silver labels: $\ge 3$ hit rows to one MIBiG entry (5{,}476)};
+% Row 3: methods and evaluation
+\node[model] (methods)  at (4.15,-3.5)  {Pfam Jaccard, weighted Pfam, raw ESM, BGC-SetNet ($\pm$Pfam), ensemble, fusion};
+\node[eval]  (protocol) at (8.3,-3.5)   {16 test families; 4 references $\times$ 100 draws; 434 candidates};
+\node[eval]  (metrics)  at (12.45,-3.5) {Recall@50, first-hit MRR, MAP; paired family-level intervals};
+
+\draw[arrow] (genomes) -- (deepbgc);
+\draw[arrow] (deepbgc) -- (blast);
+\draw[arrow] (blast) -- (atlas);
+\draw[arrow] (atlas) -- (labels);
+\draw[arrow] (labels) -- (split);
+\draw[arrow] (deepbgc) -- (features);
+\draw[arrow] (features) -- (methods);
+\draw[arrow] (methods) -- (protocol);
+\draw[arrow] (split) -- (protocol);
+\draw[arrow] (protocol) -- (metrics);
+\draw[supervise] (split.south west) -- (methods.north east);
+\end{tikzpicture}
+\caption{Overview. Rows 1--2: data pipeline from assemblies to the frozen group-disjoint split. Row 3: the compared methods and the retrieval protocol. Labels form the groups, supervise training on training groups, and select models on validation groups (dashed); no method receives labels as input.}
+\label{fig:overview}
+\end{figure}

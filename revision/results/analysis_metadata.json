@@ -1,0 +1,28 @@
+{
+  "runs": [
+    "revision/runs/eval_v2",
+    "revision/runs/eval_e6"
+  ],
+  "baseline": "pfam_jaccard_max",
+  "methods": null,
+  "bootstrap_samples": 20000,
+  "holm_scope": [
+    "ensemble",
+    "fusion_raw_esm_pfam",
+    "setnet_pfam",
+    "setnet_pfam_refmax",
+    "setnet_seq",
+    "setnet_seq_refmax",
+    "weighted_pfam_retrained",
+    "weighted_pfam_v6"
+  ],
+  "holm_metric": "recall@50",
+  "families": 16,
+  "seeds": [
+    20260810,
+    20260811,
+    20260812,
+    20260813,
+    20260814
+  ]
+}

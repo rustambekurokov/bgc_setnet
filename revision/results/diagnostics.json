@@ -1,0 +1,10 @@
+{
+  "weighted_pfam_lr0.1_cross_seed_spearman_mean": 0.4172889113243013,
+  "weighted_pfam_lr0.1_cross_seed_spearman_min": 0.21652030188027502,
+  "spearman_within_family_overlap_vs_raw_esm_max_gain": 0.22137209760660603,
+  "mean_pfam_tie_fraction_over_families": 0.7050000000000001,
+  "pfam_tie_fraction_range": [
+    0.62,
+    0.76
+  ]
+}

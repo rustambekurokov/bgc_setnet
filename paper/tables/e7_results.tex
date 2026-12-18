@@ -1,0 +1,32 @@
+\begin{table}[t]
+\caption{Retrieval on 16 eligible test families: mean over families (draws and five seeds averaged within each family) with the 95\% family bootstrap interval below it. MRR denotes standard first-hit MRR throughout this table. All ESM-2 650M-derived rows use full-length ESM-2 embeddings (E7).}
+\label{tab:e7_results}
+\centering
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & R@50 & R$_{\mathrm{norm}}$@50 & \shortstack{MRR\\(first hit)} & MAP & nDCG@50 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Domain content}} \\
+Pfam Jaccard (max) & 0.879 & 0.936 & 0.935 & 0.848 & 0.904 \\
+ & {\scriptsize [0.814,\,0.937]} & {\scriptsize [0.887,\,0.976]} & {\scriptsize [0.861,\,0.992]} & {\scriptsize [0.752,\,0.934]} & {\scriptsize [0.845,\,0.957]} \\[2pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{Full-length ESM-2 embeddings}} \\
+Raw ESM (mean) & 0.795 & 0.852 & 0.878 & 0.724 & 0.807 \\
+ & {\scriptsize [0.714,\,0.871]} & {\scriptsize [0.765,\,0.927]} & {\scriptsize [0.793,\,0.956]} & {\scriptsize [0.612,\,0.835]} & {\scriptsize [0.723,\,0.888]} \\[2pt]
+Raw ESM (max) & 0.822 & 0.878 & 0.903 & 0.767 & 0.841 \\
+ & {\scriptsize [0.744,\,0.894]} & {\scriptsize [0.797,\,0.945]} & {\scriptsize [0.811,\,0.976]} & {\scriptsize [0.653,\,0.872]} & {\scriptsize [0.759,\,0.916]} \\[2pt]
+SetNet, no Pfam (mean) & 0.829 & 0.886 & 0.881 & 0.753 & 0.831 \\
+ & {\scriptsize [0.758,\,0.894]} & {\scriptsize [0.816,\,0.945]} & {\scriptsize [0.809,\,0.949]} & {\scriptsize [0.638,\,0.860]} & {\scriptsize [0.752,\,0.907]} \\[2pt]
+SetNet, no Pfam (max) & 0.837 & 0.894 & 0.917 & 0.776 & 0.851 \\
+ & {\scriptsize [0.765,\,0.903]} & {\scriptsize [0.824,\,0.950]} & {\scriptsize [0.852,\,0.971]} & {\scriptsize [0.668,\,0.877]} & {\scriptsize [0.777,\,0.919]} \\[2pt]
+SetNet + Pfam (mean) & 0.840 & 0.897 & 0.882 & 0.757 & 0.836 \\
+ & {\scriptsize [0.772,\,0.904]} & {\scriptsize [0.833,\,0.952]} & {\scriptsize [0.799,\,0.957]} & {\scriptsize [0.637,\,0.871]} & {\scriptsize [0.750,\,0.915]} \\[2pt]
+SetNet + Pfam (max) & 0.856 & 0.912 & 0.900 & 0.782 & 0.856 \\
+ & {\scriptsize [0.794,\,0.913]} & {\scriptsize [0.862,\,0.957]} & {\scriptsize [0.802,\,0.979]} & {\scriptsize [0.659,\,0.891]} & {\scriptsize [0.767,\,0.930]} \\[2pt]
+Ensemble: SetNet + Pfam & 0.875 & 0.932 & 0.939 & 0.846 & 0.904 \\
+ & {\scriptsize [0.812,\,0.933]} & {\scriptsize [0.886,\,0.972]} & {\scriptsize [0.873,\,0.993]} & {\scriptsize [0.752,\,0.929]} & {\scriptsize [0.848,\,0.955]} \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,100 @@
+\section{Methods}
+\label{sec:methods}
+
+Figure~\ref{fig:overview} summarizes the pipeline, and Table~\ref{tab:config} in Appendix~\ref{app:config} lists every count and setting.
+
+\input{sections/overview}
+
+\subsection{Data and labels}
+\label{sec:labels}
+
+Our dataset consists of 6,953 BGCs from 182 deduplicated \textit{Streptomyces griseus} genomes. Of these, 5,476 initially receive silver assignments to MIBiG reference groups; after removing groups with fewer than three members, 5,325 remain for the train/validation/test split \citep{terlouw2023}. Labels define the reference groups used for the split, supervise Phase 2 and the weighted-Pfam scorer on training groups, and select checkpoints and score coefficients on validation groups; test groups are used only for evaluation. They cannot be treated as evidence of a biosynthetic pathway or as direct product identities.
+
+\paragraph{Provenance.} The genomes were collected from NCBI, keeping only the RefSeq (GCF) copy of an assembly available as both GCA and GCF. BGCs were detected with the DeepBGC 0.1.0 pipeline \citep{hannigan2019} using its defaults: Prodigal 2.6.3 gene calling in single-genome mode \citep{hyatt2010}, Pfam annotation with HMMER \texttt{hmmscan} \citep{eddy2011,mistry2021}, and the DeepBGC detector. Prodigal's single-genome mode does not call genes on contigs shorter than 20\,kb, so clusters on such contigs are absent. Every predicted protein was compared with the MIBiG 3.1 protein set \citep{terlouw2023} using BLASTp \citep{camacho2009}, discarding hits with query coverage below 50\%. The atlas keeps the 6,953 BGCs with DeepBGC score at least 0.7 whose mean BLASTp identity over retained hits is at least 40\%; the 1,146 confident BGCs below that threshold are excluded, so the benchmark covers BGCs with detectable homology to characterized clusters.
+
+\paragraph{Label rule and its ambiguity.} A BGC receives the MIBiG accession that accounts for the largest number of retained hit rows, provided this number is at least three. A row is one protein-to-MIBiG-protein hit, so a long protein matching several proteins of one entry contributes several rows; counting distinct proteins instead would label 4,904 BGCs rather than 5,476 and change 740 accessions. In 347 labeled BGCs (6.3\%), two to four accessions tie for the largest count, and the released pipeline resolved these ties with an unstable sort, so the choice depends on the library version. Altogether 142 of the 438 test BGCs (32\%) carry a label that depends on tie-breaking or on the counting rule; Section~\ref{sec:sensitivity} repeats every comparison without them. The labels derive from protein-level BLASTp similarity and use no Pfam information, but both reflect shared gene content and are therefore correlated: the benchmark measures agreement with a sequence-homology proxy for MIBiG-reference membership.
+
+\paragraph{Reconstruction.} Groups with fewer than three members (108 groups, 151 BGCs) are removed before the split.
+
+
+\subsection{Group-disjoint split and retrieval protocol}
+\label{sec:protocol}
+
+Before model training, pair construction, or query generation, reference groups are split into training, validation, and test sets. This results in 4,211 training BGCs in 98 groups, 676 validation BGCs in 21 groups, and 438 test BGCs in 21 groups. The test groups are excluded from the entire pipeline, including Phase 1, Phase 2, validation-based score selection, and checkpoint selection. For each qualified test group four references are sampled, and only 16 test groups consist of more than 4 members.
+
+For each group, we sample 100 deterministic query draws. We remove four sampled references from the candidate database, where remaining same-group members are positives. Every BGC of the test split carries a silver label, and the 1,628 atlas BGCs outside the split never enter the candidate database. For each query, all non-reference BGCs in the 438-BGC test set are ranked. Tied scores are handled using expected tie-aware metrics. The reported confidence intervals are 95\% bootstrap intervals over the 16 eligible families.
+
+\paragraph{Reference aggregation.} A candidate is scored against the four references by the maximum similarity for Pfam Jaccard and weighted Pfam, and by the mean for the cosine-based methods. Section~\ref{sec:aggregation} reports the reverse assignments.
+
+\paragraph{Metrics.} With $P$ the positives of a query and $\mathrm{rank}(c)$ the position of candidate $c$, every metric is the exact expectation over uniformly random orderings within a tied block:
+\begin{align*}
+\mathrm{Recall@}k &= \frac{\mathbb{E}\,|\{c\in P:\mathrm{rank}(c)\le k\}|}{|P|}, &
+\mathrm{Recall}_{\mathrm{norm}}\mathrm{@}k &= \frac{\mathbb{E}\,|\{c\in P:\mathrm{rank}(c)\le k\}|}{\min(k,|P|)},\\
+\mathrm{MRR} &= \mathbb{E}\Big[\frac{1}{\min_{c\in P}\mathrm{rank}(c)}\Big], &
+\mathrm{AP} &= \frac{1}{|P|}\sum_{c\in P}\mathbb{E}\Big[\frac{|\{c'\in P:\mathrm{rank}(c')\le \mathrm{rank}(c)\}|}{\mathrm{rank}(c)}\Big],
+\end{align*}
+and nDCG@50 uses binary gains against the ideal ranking. The first version of this preprint reported as ``MRR'' the quantity $\mathrm{MRR}_{\mathrm{all}}=\frac{1}{|P|}\sum_{c\in P}\mathbb{E}[1/\mathrm{rank}(c)]$, the mean reciprocal rank over all positives, which equals $H_{|P|}/|P|$ for a perfect ranking rather than 1; this reconciles the reported MRR and MAP values, and Appendix~\ref{app:metrics} lists both quantities. Three eligible families hold more than 50 positives, so their Recall@50 is capped at $50/|P|$ for every method, and $\mathrm{Recall}_{\mathrm{norm}}$@50 removes that cap. Table~\ref{tab:worked} works one query through each definition. Metrics are averaged over the 100 draws of a family, then over the five seeds, then over the 16 families.
+
+\begin{table}[t]
+\caption{Worked example: six candidates, three positives ($\checkmark$), and two tied blocks. Candidates $c_2$ and $c_3$ tie at ranks 2--3 and $c_5$ and $c_6$ tie at ranks 5--6.}
+\label{tab:worked}
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Candidate & $c_1$ & $c_2$ & $c_3$ & $c_4$ & $c_5$ & $c_6$\\
+Score & 0.9 & 0.7 & 0.7 & 0.5 & 0.4 & 0.4\\
+Positive & $\checkmark$ & & $\checkmark$ & $\checkmark$ & & \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+Recall@2 $=(1+\tfrac12)/3=0.500$;\quad Recall$_{\mathrm{norm}}$@2 $=1.5/2=0.750$;\quad MRR $=1$\\[2pt]
+AP $=\tfrac13\big(1+\tfrac12(1+\tfrac23)+\tfrac34\big)=0.861$;\quad MRR$_{\mathrm{all}}=\tfrac13\big(1+\tfrac12(\tfrac12+\tfrac13)+\tfrac14\big)=0.556$
+\end{table}
+
+\subsection{ESM-2 650M-derived model}
+\label{sec:models}
+
+After processing genes through the ESM-2 model, we feed our ESM-2 650M-derived model frozen 1,280-dimensional ESM-2 gene embeddings, normalized relative gene positions, and padding masks. Additional information, like product labels, activity labels, sequence-alignment statistics, and product-class indicators are excluded from model inputs. Pfam-augmented BGC-SetNet also receives a BGC-level Pfam inventory over a 2,218-token vocabulary built only from training BGCs, including padding and unknown tokens. The raw ESM baseline is calculated by normalizing the mean of the gene embeddings.
+
+\paragraph{ESM-2 extraction.} Proteins are embedded with \texttt{esm2\_t33\_650M\_UR50D} \citep{lin2023}, taking the final (33rd) layer, averaging over residue positions excluding the special tokens, and storing the result in half precision. Proteins longer than 1,022 residues are truncated to their first 1,022 residues; this affects 3.7\% of atlas proteins but at least one protein in 3,534 of the 6,953 BGCs; Section~\ref{sec:limitations} reports that full-length embeddings leave the results unchanged. Relative gene position is the rank of a protein in the BGC divided by the number of proteins minus one, discretized into 64 learned position embeddings that are added to the projected protein vector. In the Pfam-augmented variant, the mean of 64-dimensional embeddings of the BGC's Pfam tokens is concatenated to every protein of that BGC before the projection.
+
+
+Our model, BGC-SetNet, is a Set Transformer with two induced self-attention blocks, 32 inducing points, and eight heads, followed by multihead attention pooling. In Phase 1, we mask 15\% of gene embeddings. Let $H'_i$ denote the contextual state of a masked gene. Then, the reconstruction before pooling is performed as
+\begin{equation}
+    \widehat{\mathbf e}_i=W_{\mathrm{dec}}H'_i+\mathbf b_{\mathrm{dec}},
+\end{equation}
+where the decoder maps to the frozen 1,280-dimensional ESM-2 space. Phase 1 uses training BGCs only. Phase 2 optimizes a family-aware contrastive objective on training groups. Five seeds are used: 20260810--20260814.
+
+\paragraph{Training details.} Phase 1 masks each gene with probability 0.15 (at least one per BGC), sets the masked inputs to zero, and minimizes the mean squared error between $\widehat{\mathbf e}_i$ and the original embedding over masked genes, in batches of 16 BGCs for at most 30 epochs; as in the released implementation the checkpoint is selected on the training-set reconstruction loss. Phase 2 starts from the Phase 1 weights and minimizes the supervised contrastive objective \citep{khosla2020} with temperature 0.07,
+\begin{equation}
+\mathcal{L}=-\frac{1}{B}\sum_{i=1}^{B}\frac{1}{|P(i)|}\sum_{j\in P(i)}\log\frac{\exp(u_i^\top u_j/\tau)}{\sum_{k\ne i}\exp(u_i^\top u_k/\tau)},
+\end{equation}
+where $u_i$ are normalized BGC embeddings and $P(i)$ holds the other batch members of the same training group. Each batch samples two BGCs from each of 16 distinct training groups, so one epoch is a single pass over the 98 training groups (seven batches) rather than over all training BGCs, which caps Phase 2 at about 700 optimizer steps. During Phase 2, 10\% of the proteins of a BGC are dropped (keeping at least two) and relative positions receive uniform noise in $[-0.05,0.05]$. Both phases use AdamW with learning rate $3\times10^{-4}$, weight decay 0.01, and gradient-norm clipping at 1.0, and Phase 2 runs for at most 100 epochs with patience 15, keeping the checkpoint with the highest validation Recall@50, where each validation BGC queries all other validation BGCs.
+
+The validation-selected ensemble combines the learned Pfam-augmented BGC-SetNet cosine score and raw ESM cosine score. The validation-selected ensemble coefficients on the BGC-SetNet + Pfam score were $0.1, 0.1, 0.1, 0.2,$ and $0.4$ across the five seeds; test scores were never used to select them. The direct fusion applies the same form and validation rule to the raw ESM cosine score in place of the BGC-SetNet score; its selected coefficients were $0.9, 0.9, 0.9, 0.5,$ and $0.5$.
+
+\subsection{Pfam and weighted-Pfam scores}
+\label{sec:pfam}
+
+For BGCs $A$ and $B$, the unweighted baseline is
+\begin{equation}
+J(A,B)=\frac{|P_A\cap P_B|}{|P_A\cup P_B|},
+\end{equation}
+where $P_A$ and $P_B$ are their Pfam-identifier sets. The retrieval score is the maximum similarity between a candidate and the sampled references.
+
+To test whether domain importance, rather than domain identity alone, could improve retrieval, we learn nonnegative domain weights $w_k$ using only training-family labels. The differentiable score is
+\begin{equation}
+J_w(A,B)=\frac{\sum_k w_k\min(P_A(k),P_B(k))}{\sum_k w_k\max(P_A(k),P_B(k))},
+\end{equation}
+where $P_A(k)\in\{0,1\}$. The domain vocabulary is built from training BGCs only; validation and test-only domains map to an unknown token. Checkpoint selection uses validation Recall@50, and the final test score is direct weighted Jaccard without post-hoc tuning.
+
+\paragraph{Vocabulary and optimization of the weighted score.} Both $J$ and $J_w$ are computed on the same unrestricted Pfam inventories; the training-only vocabulary enters $J_w$ solely through the weights, where every domain unseen in training shares one learned unknown weight. Weights are parameterized as $w=\mathrm{softplus}(\theta)$ and initialized at $w=1$, so $J_w$ starts exactly at $J$. They are trained with the Phase 2 objective, with $u_i^\top u_j$ replaced by $J_w(A_i,A_j)$, the same batch sampler and early stopping, and a penalty $10^{-3}\,\overline{(\log w)^2}$. In the original runs, at learning rate $3\times10^{-4}$, every weight stayed within 2\% of 1, so the scorer coincided with $J$ by construction rather than by learning; this version selects the learning rate on validation from $\{3\times10^{-4},3\times10^{-3},3\times10^{-2},10^{-1}\}$ and $10^{-1}$ is selected.
+
+\subsection{Statistical analysis}
+\label{sec:stats}
+
+For each method, seed results are averaged within each held-out family before inference. Thus each paired test contains one observation per family, not family-by-seed, query, or BGC rows. We use an exact two-sided Wilcoxon signed-rank sign-flip enumeration after removing numerical zero differences. Comparisons are made against unweighted Pfam Jaccard. The 16-family effective sample size is reported explicitly; no seed flattening is used.
+
+\paragraph{Effect estimates and multiplicity.} For every comparison with Pfam Jaccard we also report the mean paired difference over families with a 95\% paired bootstrap interval (20,000 resamples), wins, ties, and losses, and the smallest $p$-value attainable given the number of non-zero differences, $2/2^{n}$: in the original comparisons only four and two differences were non-zero, so no outcome could have reached $p<0.125$ or $p<0.5$. The Holm correction \citep{holm1979} covers the Recall@50 comparisons of all learned and fused methods with Pfam Jaccard. Because no equivalence margin was specified in advance, an interval containing zero is reported as no detectable difference and never as equivalence.

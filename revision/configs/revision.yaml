@@ -1,0 +1,52 @@
+# Released paper-v5 configuration with repo-relative paths. Hyperparameters
+# are unchanged; num_workers is 0 because evaluation runs on the laptop.
+project:
+  name: bgc-retrieval-tmlr-revision
+  manifest_root: ../../hf_release/source/data/manifests
+  run_root: ../../revision/runs
+  seed: 20260810
+data:
+  atlas_csv: ../../community_atlas.csv
+  embeddings_h5: ../../local_assets_move_me/misc/esm2_embeddings.h5
+  genes_csv: ../../community_atlas.csv
+  legacy_root: ../..
+  label_column: mibig_reference_id
+  minimum_group_size: 3
+  train_fraction: 0.7
+  validation_fraction: 0.15
+  test_fraction: 0.15
+model:
+  architecture: pfam_setnet
+  attention_blocks: 2
+  attention_heads: 8
+  dropout: 0.1
+  esm_dimension: 1280
+  feedforward_dimension: 512
+  hidden_dimension: 256
+  inducing_points: 32
+  output_dimension: 256
+  position_bins: 64
+training:
+  batch_groups: 16
+  examples_per_group: 2
+  gene_dropout: 0.1
+  learning_rate: 0.0003
+  mask_probability: 0.15
+  mixed_precision: true
+  num_workers: 0
+  patience: 15
+  phase1_epochs: 30
+  phase2_epochs: 100
+  position_jitter: 0.05
+  temperature: 0.07
+  weight_decay: 0.01
+evaluation:
+  bootstrap_samples: 10000
+  confidence_level: 0.95
+  ensemble_alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  ndcg_at: [10, 50, 100]
+  primary_metric: recall@50
+  query_draws: 100
+  recall_at: [10, 50, 100]
+  reference_size: 4
+  seed: 20260810

@@ -1,0 +1,31 @@
+\begin{table}[t]
+\caption{Paired family-level differences from Pfam Jaccard (max) over 8 families: mean difference with 95\% paired bootstrap interval below it, wins/ties/losses, exact two-sided signed-rank $p$ with zero differences removed, and in parentheses the smallest $p$ attainable with the non-zero differences. Label-sensitive test BGCs (142) removed.}
+\label{tab:sens_paired_secondary}
+\centering
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{MAP} & \multicolumn{3}{c}{R$_{\mathrm{norm}}$@50} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Method & $\Delta$ & W/T/L & $p$ ($p_{\min}$) & $\Delta$ & W/T/L & $p$ ($p_{\min}$) \\
+\midrule
+Pfam Jaccard (mean) & $-$0.0030 & 1/4/3 & 0.625 (0.125) & +0.0026 & 1/6/1 & 1.000 (0.500) \\
+ & {\scriptsize [$-$0.0133,\,+0.0064]} &  &  & {\scriptsize [$-$0.0002,\,+0.0080]} &  &  \\[2pt]
+Weighted Pfam, retrained & $-$0.0041 & 1/3/4 & 0.125 (0.062) & $-$0.0142 & 0/4/4 & 0.125 (0.125) \\
+ & {\scriptsize [$-$0.0088,\,$-$0.0004]} &  &  & {\scriptsize [$-$0.0374,\,$-$0.0011]} &  &  \\[2pt]
+Raw ESM (mean) & $-$0.1477 & 0/0/8 & 0.008 (0.008) & $-$0.1221 & 1/1/6 & 0.078 (0.016) \\
+ & {\scriptsize [$-$0.2659,\,$-$0.0459]} &  &  & {\scriptsize [$-$0.2574,\,+0.0015]} &  &  \\[2pt]
+Raw ESM (max) & $-$0.1088 & 0/0/8 & 0.008 (0.008) & $-$0.0892 & 1/2/5 & 0.312 (0.031) \\
+ & {\scriptsize [$-$0.1744,\,$-$0.0498]} &  &  & {\scriptsize [$-$0.2153,\,+0.0246]} &  &  \\[2pt]
+SetNet + Pfam (mean) & $-$0.0745 & 0/0/8 & 0.008 (0.008) & $-$0.0706 & 0/1/7 & 0.016 (0.016) \\
+ & {\scriptsize [$-$0.1473,\,$-$0.0214]} &  &  & {\scriptsize [$-$0.1571,\,$-$0.0158]} &  &  \\[2pt]
+SetNet + Pfam (max) & $-$0.0594 & 1/0/7 & 0.016 (0.008) & $-$0.0436 & 0/2/6 & 0.031 (0.031) \\
+ & {\scriptsize [$-$0.1021,\,$-$0.0229]} &  &  & {\scriptsize [$-$0.0867,\,$-$0.0107]} &  &  \\[2pt]
+Ensemble: SetNet + Pfam & +0.0055 & 3/3/2 & 1.000 (0.062) & $-$0.0058 & 0/5/3 & 0.250 (0.250) \\
+ & {\scriptsize [$-$0.0091,\,+0.0267]} &  &  & {\scriptsize [$-$0.0128,\,+0.0000]} &  &  \\[2pt]
+Fusion: raw ESM + Pfam & $-$0.0001 & 1/2/5 & 0.438 (0.031) & $-$0.0018 & 1/4/3 & 0.625 (0.125) \\
+ & {\scriptsize [$-$0.0308,\,+0.0361]} &  &  & {\scriptsize [$-$0.0132,\,+0.0081]} &  &  \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}

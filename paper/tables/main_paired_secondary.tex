@@ -1,0 +1,37 @@
+\begin{table}[t]
+\caption{Paired family-level differences from Pfam Jaccard (max) over 16 families: mean difference with 95\% paired bootstrap interval below it, wins/ties/losses, exact two-sided signed-rank $p$ with zero differences removed, and in parentheses the smallest $p$ attainable with the non-zero differences.}
+\label{tab:main_paired_secondary}
+\centering
+\setlength{\tabcolsep}{3pt}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{MAP} & \multicolumn{3}{c}{R$_{\mathrm{norm}}$@50} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+Method & $\Delta$ & W/T/L & $p$ ($p_{\min}$) & $\Delta$ & W/T/L & $p$ ($p_{\min}$) \\
+\midrule
+Pfam Jaccard (mean) & $-$0.0026 & 5/7/4 & 0.652 (0.004) & +0.0031 & 2/13/1 & 0.500 (0.250) \\
+ & {\scriptsize [$-$0.0072,\,+0.0011]} &  &  & {\scriptsize [$-$0.0008,\,+0.0086]} &  &  \\[2pt]
+Weighted Pfam, original & $-$0.0003 & 3/8/5 & 0.641 (0.008) & +0.0000 & 2/14/0 & 0.500 (0.500) \\
+ & {\scriptsize [$-$0.0009,\,+0.0000]} &  &  & {\scriptsize [+0.0000,\,+0.0001]} &  &  \\[2pt]
+Weighted Pfam, retrained & $-$0.0005 & 5/6/5 & 0.770 (0.002) & $-$0.0065 & 2/10/4 & 0.438 (0.031) \\
+ & {\scriptsize [$-$0.0038,\,+0.0030]} &  &  & {\scriptsize [$-$0.0199,\,+0.0016]} &  &  \\[2pt]
+Raw ESM (mean) & $-$0.1228 & 1/0/15 & 0.000 (0.000) & $-$0.0842 & 1/4/11 & 0.009 (0.000) \\
+ & {\scriptsize [$-$0.1949,\,$-$0.0607]} &  &  & {\scriptsize [$-$0.1604,\,$-$0.0181]} &  &  \\[2pt]
+Raw ESM (max) & $-$0.0808 & 2/0/14 & 0.001 (0.000) & $-$0.0575 & 2/6/8 & 0.160 (0.002) \\
+ & {\scriptsize [$-$0.1340,\,$-$0.0348]} &  &  & {\scriptsize [$-$0.1282,\,+0.0038]} &  &  \\[2pt]
+SetNet, no Pfam (mean) & $-$0.0934 & 2/1/13 & 0.002 (0.000) & $-$0.0481 & 1/5/10 & 0.032 (0.001) \\
+ & {\scriptsize [$-$0.1438,\,$-$0.0458]} &  &  & {\scriptsize [$-$0.0996,\,$-$0.0049]} &  &  \\[2pt]
+SetNet, no Pfam (max) & $-$0.0761 & 1/1/14 & 0.001 (0.000) & $-$0.0410 & 2/6/8 & 0.064 (0.002) \\
+ & {\scriptsize [$-$0.1215,\,$-$0.0362]} &  &  & {\scriptsize [$-$0.0937,\,$-$0.0012]} &  &  \\[2pt]
+SetNet + Pfam (mean) & $-$0.0708 & 1/1/14 & 0.001 (0.000) & $-$0.0316 & 2/7/7 & 0.164 (0.004) \\
+ & {\scriptsize [$-$0.1202,\,$-$0.0289]} &  &  & {\scriptsize [$-$0.0861,\,+0.0087]} &  &  \\[2pt]
+SetNet + Pfam (max) & $-$0.0500 & 1/1/14 & 0.001 (0.000) & $-$0.0196 & 3/6/7 & 0.322 (0.002) \\
+ & {\scriptsize [$-$0.0827,\,$-$0.0213]} &  &  & {\scriptsize [$-$0.0508,\,+0.0057]} &  &  \\[2pt]
+Ensemble: SetNet + Pfam & +0.0023 & 7/5/4 & 0.765 (0.001) & $-$0.0020 & 2/12/2 & 0.625 (0.125) \\
+ & {\scriptsize [$-$0.0043,\,+0.0122]} &  &  & {\scriptsize [$-$0.0063,\,+0.0013]} &  &  \\[2pt]
+Fusion: raw ESM + Pfam & $-$0.0009 & 5/5/6 & 0.520 (0.001) & $-$0.0018 & 2/12/2 & 1.000 (0.125) \\
+ & {\scriptsize [$-$0.0184,\,+0.0183]} &  &  & {\scriptsize [$-$0.0061,\,+0.0006]} &  &  \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}

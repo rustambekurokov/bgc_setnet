@@ -1,0 +1,10 @@
+# DGX copy of revision.yaml: identical settings, DGX paths.
+extends: revision.yaml
+project:
+  manifest_root: ../../hf_release/source/data/manifests
+  run_root: ../../revision/runs
+data:
+  atlas_csv: ../../community_atlas.csv
+  embeddings_h5: ../../local_assets_move_me/misc/esm2_embeddings.h5
+  genes_csv: ../../community_atlas.csv
+  legacy_root: ../..

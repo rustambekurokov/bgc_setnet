@@ -1,0 +1,25 @@
+{
+  "runs": [
+    "revision/runs/eval_e7",
+    "revision/runs/eval_e7b"
+  ],
+  "baseline": "pfam_jaccard_max",
+  "methods": null,
+  "bootstrap_samples": 20000,
+  "holm_scope": [
+    "ensemble_full",
+    "setnet_pfam_full",
+    "setnet_pfam_refmax_full",
+    "setnet_seq_full",
+    "setnet_seq_refmax_full"
+  ],
+  "holm_metric": "recall@50",
+  "families": 16,
+  "seeds": [
+    20260810,
+    20260811,
+    20260812,
+    20260813,
+    20260814
+  ]
+}

@@ -1,0 +1,36 @@
+\begin{table}[t]
+\caption{Retrieval on 8 eligible test families: mean over families (draws and five seeds averaged within each family) with the 95\% family bootstrap interval below it. MRR denotes standard first-hit MRR throughout this table. Label-sensitive test BGCs (142) removed.}
+\label{tab:sens_results}
+\centering
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & R@50 & R$_{\mathrm{norm}}$@50 & \shortstack{MRR\\(first hit)} & MAP & nDCG@50 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Domain content}} \\
+Pfam Jaccard (max) & 0.887 & 0.968 & 0.992 & 0.921 & 0.956 \\
+ & {\scriptsize [0.783,\,0.977]} & {\scriptsize [0.923,\,1.000]} & {\scriptsize [0.976,\,1.000]} & {\scriptsize [0.821,\,0.995]} & {\scriptsize [0.896,\,0.999]} \\[2pt]
+Pfam Jaccard (mean) & 0.890 & 0.971 & 0.992 & 0.918 & 0.957 \\
+ & {\scriptsize [0.786,\,0.977]} & {\scriptsize [0.926,\,1.000]} & {\scriptsize [0.977,\,1.000]} & {\scriptsize [0.818,\,0.993]} & {\scriptsize [0.902,\,0.998]} \\[2pt]
+Weighted Pfam, retrained & 0.873 & 0.954 & 0.992 & 0.917 & 0.951 \\
+ & {\scriptsize [0.767,\,0.966]} & {\scriptsize [0.886,\,0.999]} & {\scriptsize [0.976,\,1.000]} & {\scriptsize [0.822,\,0.994]} & {\scriptsize [0.885,\,0.998]} \\[2pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{ESM-2 650M-derived}} \\
+Raw ESM (mean) & 0.765 & 0.846 & 0.950 & 0.773 & 0.834 \\
+ & {\scriptsize [0.641,\,0.874]} & {\scriptsize [0.706,\,0.954]} & {\scriptsize [0.893,\,0.994]} & {\scriptsize [0.627,\,0.904]} & {\scriptsize [0.715,\,0.937]} \\[2pt]
+Raw ESM (max) & 0.798 & 0.879 & 0.950 & 0.812 & 0.865 \\
+ & {\scriptsize [0.677,\,0.909]} & {\scriptsize [0.755,\,0.971]} & {\scriptsize [0.853,\,1.000]} & {\scriptsize [0.662,\,0.941]} & {\scriptsize [0.753,\,0.960]} \\[2pt]
+SetNet + Pfam (mean) & 0.817 & 0.898 & 0.968 & 0.846 & 0.892 \\
+ & {\scriptsize [0.706,\,0.917]} & {\scriptsize [0.795,\,0.976]} & {\scriptsize [0.928,\,0.999]} & {\scriptsize [0.701,\,0.961]} & {\scriptsize [0.785,\,0.977]} \\[2pt]
+SetNet + Pfam (max) & 0.843 & 0.925 & 0.975 & 0.861 & 0.911 \\
+ & {\scriptsize [0.752,\,0.927]} & {\scriptsize [0.862,\,0.978]} & {\scriptsize [0.930,\,0.999]} & {\scriptsize [0.744,\,0.962]} & {\scriptsize [0.831,\,0.978]} \\[2pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{Combined}} \\
+Ensemble: SetNet + Pfam & 0.881 & 0.963 & 0.995 & 0.926 & 0.959 \\
+ & {\scriptsize [0.780,\,0.966]} & {\scriptsize [0.917,\,0.995]} & {\scriptsize [0.987,\,1.000]} & {\scriptsize [0.840,\,0.992]} & {\scriptsize [0.910,\,0.997]} \\[2pt]
+Fusion: raw ESM + Pfam & 0.885 & 0.967 & 0.997 & 0.921 & 0.958 \\
+ & {\scriptsize [0.786,\,0.971]} & {\scriptsize [0.927,\,0.996]} & {\scriptsize [0.993,\,1.000]} & {\scriptsize [0.848,\,0.981]} & {\scriptsize [0.916,\,0.991]} \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}

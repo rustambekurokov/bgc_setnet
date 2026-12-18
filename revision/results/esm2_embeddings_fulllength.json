@@ -1,0 +1,7 @@
+{
+  "long_proteins": 9959,
+  "window": 1022,
+  "stride": 511,
+  "short_check_max_one_minus_cosine": 1.3709068298339844e-06,
+  "seconds": 13790.7
+}

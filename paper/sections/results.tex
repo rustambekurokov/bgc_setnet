@@ -1,0 +1,77 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Final held-out results}
+\label{sec:main}
+
+Table~\ref{tab:main_results} reports the canonical five-seed aggregate. Recall@50, MAP, and nDCG@50 reproduce the values of the first version; MRR is now the standard first-hit MRR (Section~\ref{sec:protocol}), so it differs from the quantity reported under that name in the first version of this preprint, and Appendix~\ref{app:metrics} gives both. Pfam Jaccard and weighted Pfam are the strongest methods on the primary Recall@50 metric and are numerically indistinguishable. Pfam-augmented BGC-SetNet is lower than Pfam, while the ESM plus Pfam-augmented BGC-SetNet ensemble is close but lower.
+
+\input{tables/main_results}
+
+\paragraph{Primary cross-method comparison.} The primary comparison of the base Pfam and cosine-based scorers uses matched maximum-reference aggregation: Pfam Jaccard (max), raw ESM (max), and both BGC-SetNet variants (max). The corresponding effects are reported in Section~\ref{sec:aggregation} and Table~\ref{tab:main_paired_secondary}. The mean-aggregation and original mixed-aggregation rows are retained in Table~\ref{tab:main_results} to make the aggregation effect transparent.
+
+
+
+
+
+\subsection{Family-level comparisons}
+\label{sec:family}
+
+The ESM plus Pfam-augmented BGC-SetNet ensemble has a Recall@50 difference of $-0.00198$ relative to Pfam Jaccard (exact $p=0.625$; 2 wins, 12 ties, 2 losses). Weighted Pfam Jaccard has a difference of $+0.00003$ (exact $p=0.50$; 2 wins, 14 ties, 0 losses). These are not meaningful improvements. The paired bootstrap intervals over the 16 families are $[-0.0061,+0.0013]$ for the ensemble and $[0.0000,+0.0001]$ for weighted Pfam, and with four and two non-zero differences the smallest attainable exact $p$-values were 0.125 and 0.5, so neither test could have indicated an improvement. Table~\ref{tab:main_paired} reports these estimates for every method.
+
+\input{tables/main_paired}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_final_family_scatter.pdf}
+\caption{Per-family Recall@50 compared with Pfam Jaccard. The diagonal denotes parity. The learned ESM plus Pfam-augmented BGC-SetNet ensemble does not systematically exceed Pfam, and weighted Pfam in its original configuration is almost identical to the unweighted score.}
+\label{fig:final_scatter}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_final_distribution.pdf}
+\caption{Distribution of family-level Recall@50 across the 16 eligible held-out groups. The plot uses family means after averaging five seeds; horizontal markers denote the median.}
+\label{fig:final_distribution}
+\end{figure}
+
+\subsection{Matched reference aggregation}
+\label{sec:aggregation}
+
+In the original configuration, Pfam scores took the maximum over the four references while cosine scores took the mean. Taking the maximum for every method raises raw ESM from 0.795 to 0.821 and Pfam-augmented SetNet from 0.847 to 0.859 Recall@50. Taking the mean for Pfam changes it from 0.879 to 0.882. With matched maximum aggregation, the Recall@50 gap of Pfam-augmented SetNet shrinks to $-0.020$ ($[-0.051,+0.006]$) and is no longer distinguishable from zero. Its MAP, however, remains lower: $-0.050$ ($[-0.083,-0.021]$), lower in 14 of 16 families (Table~\ref{tab:main_paired_secondary}). Raw ESM with maximum aggregation is lower in MAP by $-0.081$ ($[-0.134,-0.035]$). The aggregation mismatch therefore cost the tested ESM-2 650M-derived methods part of their Recall@50 but does not explain the gap. Even where Pfam-augmented SetNet retrieves a share of positives in the top 50 that is statistically indistinguishable from Pfam's, it ranks them lower.
+
+\subsection{Weighted Pfam with a trained weight vector}
+\label{sec:weighted}
+
+The weighted-Pfam scorer is the learned domain-content-only model in this comparison. In the original runs it never left its initialization (Section~\ref{sec:pfam}). Mean best validation Recall@50 was 0.5120, 0.5119, 0.5123, and 0.5124 for learning rates $3\times10^{-4}$, $3\times10^{-3}$, $3\times10^{-2}$, and $10^{-1}$, a range of 0.0005 (Appendix~\ref{app:weights}). At the selected rate $10^{-1}$, the weights move substantially: from 0.06 to 4.6, with 2.3\% of domains below 0.5 or above 2. They agree only moderately across seeds (mean Spearman correlation 0.42) and are unrelated to domain frequency (Spearman $-0.02$). The most down-weighted domains are frequent ones: the polyketide-synthase ketoreductase (PF08659), short-chain dehydrogenases/reductases (PF00106, PF13561), the thiolase N-terminal domain (PF00108), and AraC-type regulators (PF12833, PF00165). On test, the retrained scorer differs from Pfam Jaccard by $-0.0065$ Recall@50 ($[-0.0199,+0.0016]$). Learning domain importance with this objective and supervision does not improve retrieval, and this null result now comes from a scorer whose weights actually moved during training, not one frozen at its initialization.
+
+\subsection{Sequence-only BGC-SetNet}
+\label{sec:seqonly}
+
+Removing the Pfam input from BGC-SetNet (Section~\ref{sec:models}) isolates what the learned model extracts from ESM-2 embeddings alone. The sequence-only model reaches 0.831 Recall@50 with mean aggregation and 0.838 with maximum aggregation (Table~\ref{tab:main_results}). Both are below Pfam Jaccard, by $-0.048$ ($[-0.100,-0.005]$; 1 win, 5 ties, 10 losses) and $-0.041$ ($[-0.093,-0.001]$), and MAP is lower by 0.093 and 0.076. Compared with Pfam-augmented SetNet under the same aggregation, the sequence-only model is lower by $0.016$ ($[-0.047,+0.016]$) and $0.021$ ($[-0.047,+0.004]$) Recall@50, and its MAP is lower in 13 of 16 families; these intervals include zero. The Pfam input therefore adds a small, uncertain amount to the learned model, and neither variant reaches Pfam Jaccard. The sequence-only model scores above mean-pooled raw ESM (0.831 versus 0.795 Recall@50), so the set encoder recovers some retrieval signal beyond the average embedding, but not enough to match explicit domain content.
+
+\subsection{Larger grouped evaluation and ceiling analysis}
+\label{sec:groupedcv}
+To address the limited effective test size, we repeated the locked family-disjoint protocol over seven folds. Each family is held out once; both BGC-SetNet variants were retrained within every fold, with five frozen seeds and fold-specific validation selection. This produces family-level inference over 112 eligible families rather than the fixed-holdout 16. Pfam Jaccard remains strongest on Recall (0.7938, 95\% CI [0.7458,0.8379]). The Pfam-augmented SetNet reaches 0.7439 (difference -0.0499, [-0.0703,-0.0302]), and the sequence-only SetNet reaches 0.7237 (difference -0.0701, [-0.0967,-0.0462]). The ensemble differs by -0.0016 ([-0.0058,+0.0024]); its Holm-adjusted Recall comparison is not significant. A pre-specified 27-family low-Pfam-overlap subset gives the same qualitative result: no method has a supported Recall improvement. Pfam reaches the normalized Recall ceiling in 62 families, leaving 50 non-ceiling families for the corresponding stratified analysis.
+
+\subsection{External product-structure stress test}
+\label{sec:external}
+As a secondary out-of-distribution stress test, we evaluated similarity against curated NPAtlas product-structure Tanimoto scores in a multi-genus BGC collection. We excluded 73 of 1,343 BGCs sharing a development train/validation MIBiG reference or source accession, leaving 1,270 BGCs and 805,815 scored pairs. On the released seed-20260810 checkpoint, matched-vocabulary Pfam Jaccard has Spearman correlation 0.231 (95\% cluster-bootstrap CI [0.214,0.248]), compared with 0.172 ([0.157,0.186]) for Pfam-augmented SetNet and 0.114 ([0.097,0.130]) for raw ESM. Thus this secondary endpoint also does not show an advantage for the tested ESM-2 configuration.
+
+\subsection{Sensitivity to labeling choices}
+\label{sec:sensitivity}
+
+We removed the 142 label-sensitive test BGCs (Section~\ref{sec:labels}) from both references and candidates, keeping the checkpoints and validation-selected weights unchanged. Eight of the 16 families remain eligible. The other eight (\texttt{BGC0001657}, \texttt{BGC0001700}, \texttt{BGC0001945}, \texttt{BGC0001952}, \texttt{BGC0002061}, \texttt{BGC0002095}, \texttt{BGC0002378}, \texttt{BGC0002625}) fall to four or fewer members, because many of their members carry labels that depend on tie-breaking or on the counting rule. Table~\ref{tab:sens_paired} (Appendix~\ref{app:sensitivity}) reports the full comparison.
+
+On the remaining families, Pfam Jaccard reaches 0.887 Recall@50 and 0.992 first-hit MRR, and no method improves on its Recall@50. No Recall@50 or MAP comparison changes sign relative to Section~\ref{sec:main}. The ensemble is now slightly below Pfam on Recall@50 ($-0.0058$, $[-0.0127,-0.0006]$; 0 wins, 5 ties, 3 losses) and keeps its small MRR gain ($+0.0036$, $[+0.0000,+0.0108]$). The direct fusion differs by $-0.0018$ ($[-0.0133,+0.0081]$). Pfam-augmented SetNet is lower with maximum aggregation ($-0.044$, $[-0.087,-0.011]$), and so is the retrained weighted Pfam ($-0.014$, $[-0.037,-0.001]$). With eight families, every Holm-adjusted $p$ is at least 0.078. The conclusions of Section~\ref{sec:main} therefore do not depend on labels whose assignment depends on tie-breaking or on the counting rule. The check covers half the families, however, and has correspondingly less power.
+
+\subsection{Where the methods disagree}
+\label{sec:disagreements}
+
+Table~\ref{tab:family} shows the per-family results. Pfam Jaccard reaches the Recall@50 ceiling in 9 of the 16 families: six at 1.0 and three at $50/|P|$ because they have more than 50 positives. It reaches a first-hit MRR of 1 in 11 of the 16 families. In these families no method can improve on it, so any gain must come from the remaining seven. Only five families show any method exceeding Pfam by more than 0.01 Recall@50.
+
+Raw ESM's largest gain is in \texttt{BGC0000078} (+0.18 with maximum aggregation). Its members have small Pfam inventories (median 13.5 domains) and the lowest within-family Pfam overlap of any test family (mean pairwise Jaccard 0.17). A smaller gain appears in \texttt{BGC0002378} (+0.07; overlap 0.35). Its largest loss is in \texttt{BGC0000031} ($-0.44$), whose members also overlap little (0.32). Across the 16 families, within-family Pfam overlap and the raw-ESM gain are only weakly related (Spearman 0.22), so low domain overlap alone does not predict when sequence helps.
+
+Thus, the few family-level ESM wins are concentrated in isolated, low-overlap cases rather than forming a consistent alternative to Pfam: \texttt{BGC0000078} is the clearest gain, while \texttt{BGC0000031} shows that similarly low Pfam overlap can instead coincide with a large ESM loss. These disagreements are therefore diagnostic examples, not evidence of a general sequence advantage.
+
+Pfam's first hit is below rank 1 in five families, and the ensemble's first-hit MRR gain occurs in four of them, most clearly \texttt{BGC0002061} (Pfam first-hit MRR 0.52, +0.020), \texttt{BGC0002095} (0.70, +0.018), and \texttt{BGC0000078} (0.94, +0.025). About 70\% of candidates are tied with at least one other candidate on Pfam Jaccard score. The ensemble's small continuous cosine term orders these tied candidates, which moves the first positive up. The gain therefore reflects tie-breaking among domain-identical candidates, not a different notion of similarity.

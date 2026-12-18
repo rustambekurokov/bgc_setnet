@@ -1,0 +1,42 @@
+\begin{table}[t]
+\caption{Retrieval on 16 eligible test families: mean over families (draws and five seeds averaged within each family) with the 95\% family bootstrap interval below it. MRR denotes standard first-hit MRR throughout this table.}
+\label{tab:main_results}
+\centering
+\setlength{\tabcolsep}{4pt}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & R@50 & R$_{\mathrm{norm}}$@50 & \shortstack{MRR\\(first hit)} & MAP & nDCG@50 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Domain content}} \\
+Pfam Jaccard (max) & 0.879 & 0.936 & 0.935 & 0.848 & 0.904 \\
+ & {\scriptsize [0.814,\,0.938]} & {\scriptsize [0.888,\,0.977]} & {\scriptsize [0.860,\,0.995]} & {\scriptsize [0.752,\,0.935]} & {\scriptsize [0.845,\,0.957]} \\[2pt]
+Pfam Jaccard (mean) & 0.882 & 0.939 & 0.932 & 0.845 & 0.904 \\
+ & {\scriptsize [0.818,\,0.941]} & {\scriptsize [0.893,\,0.979]} & {\scriptsize [0.855,\,0.991]} & {\scriptsize [0.748,\,0.932]} & {\scriptsize [0.846,\,0.957]} \\[2pt]
+Weighted Pfam, original & 0.879 & 0.936 & 0.934 & 0.848 & 0.904 \\
+ & {\scriptsize [0.815,\,0.938]} & {\scriptsize [0.889,\,0.977]} & {\scriptsize [0.858,\,0.992]} & {\scriptsize [0.749,\,0.932]} & {\scriptsize [0.846,\,0.957]} \\[2pt]
+Weighted Pfam, retrained & 0.872 & 0.929 & 0.935 & 0.847 & 0.903 \\
+ & {\scriptsize [0.806,\,0.935]} & {\scriptsize [0.876,\,0.974]} & {\scriptsize [0.859,\,0.992]} & {\scriptsize [0.752,\,0.932]} & {\scriptsize [0.845,\,0.956]} \\[2pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{ESM-2 650M-derived}} \\
+Raw ESM (mean) & 0.795 & 0.851 & 0.880 & 0.725 & 0.808 \\
+ & {\scriptsize [0.712,\,0.871]} & {\scriptsize [0.765,\,0.928]} & {\scriptsize [0.795,\,0.956]} & {\scriptsize [0.613,\,0.834]} & {\scriptsize [0.723,\,0.888]} \\[2pt]
+Raw ESM (max) & 0.821 & 0.878 & 0.904 & 0.767 & 0.841 \\
+ & {\scriptsize [0.743,\,0.894]} & {\scriptsize [0.800,\,0.945]} & {\scriptsize [0.813,\,0.978]} & {\scriptsize [0.656,\,0.872]} & {\scriptsize [0.762,\,0.915]} \\[2pt]
+SetNet, no Pfam (mean) & 0.831 & 0.888 & 0.885 & 0.755 & 0.834 \\
+ & {\scriptsize [0.762,\,0.895]} & {\scriptsize [0.820,\,0.944]} & {\scriptsize [0.806,\,0.956]} & {\scriptsize [0.644,\,0.861]} & {\scriptsize [0.758,\,0.908]} \\[2pt]
+SetNet, no Pfam (max) & 0.838 & 0.895 & 0.916 & 0.772 & 0.850 \\
+ & {\scriptsize [0.772,\,0.899]} & {\scriptsize [0.832,\,0.948]} & {\scriptsize [0.845,\,0.976]} & {\scriptsize [0.667,\,0.871]} & {\scriptsize [0.780,\,0.917]} \\[2pt]
+SetNet + Pfam (mean) & 0.847 & 0.904 & 0.898 & 0.777 & 0.850 \\
+ & {\scriptsize [0.775,\,0.912]} & {\scriptsize [0.837,\,0.958]} & {\scriptsize [0.823,\,0.964]} & {\scriptsize [0.660,\,0.883]} & {\scriptsize [0.773,\,0.923]} \\[2pt]
+SetNet + Pfam (max) & 0.859 & 0.916 & 0.919 & 0.798 & 0.870 \\
+ & {\scriptsize [0.800,\,0.915]} & {\scriptsize [0.869,\,0.958]} & {\scriptsize [0.849,\,0.979]} & {\scriptsize [0.693,\,0.894]} & {\scriptsize [0.803,\,0.931]} \\[2pt]
+\midrule
+\multicolumn{6}{@{}l}{\textit{Combined}} \\
+Ensemble: SetNet + Pfam & 0.877 & 0.934 & 0.939 & 0.850 & 0.906 \\
+ & {\scriptsize [0.813,\,0.935]} & {\scriptsize [0.887,\,0.974]} & {\scriptsize [0.868,\,0.995]} & {\scriptsize [0.755,\,0.933]} & {\scriptsize [0.849,\,0.958]} \\[2pt]
+Fusion: raw ESM + Pfam & 0.877 & 0.934 & 0.941 & 0.847 & 0.905 \\
+ & {\scriptsize [0.813,\,0.934]} & {\scriptsize [0.886,\,0.974]} & {\scriptsize [0.871,\,0.998]} & {\scriptsize [0.755,\,0.929]} & {\scriptsize [0.850,\,0.954]} \\[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
