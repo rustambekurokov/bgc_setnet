@@ -108,6 +108,10 @@ For each method, seed results are averaged within each held-out family before in
 
 Table~\ref{tab:final_results} reports the canonical five-seed aggregate. Pfam Jaccard and weighted Pfam are the strongest methods on the primary Recall@50 metric and are numerically indistinguishable. Pfam-augmented BGC-SetNet is lower than Pfam, while the ESM plus Pfam-augmented BGC-SetNet ensemble is close but lower.
 
+\clearpage
+\begingroup
+\raggedbottom
+
 \begin{table}[H]
 \caption{Final retrieval results under the group-disjoint split on 16 eligible held-out silver groups. Each cell shows the mean on the first line and the 95\% family-bootstrap interval below it, after averaging five seeds within each family.}
 \label{tab:final_results}
@@ -130,10 +134,12 @@ Weighted Pfam & \shortstack{0.8789\\[-1pt]{\scriptsize[0.814,\,0.939]}} & \short
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{fig_final_summary.pdf}
+\includegraphics[width=0.72\textwidth]{fig_final_summary.pdf}
 \caption{Final five-seed Recall@50 results with 95\% family-bootstrap intervals. All values are generated from the canonical aggregate, not manually entered figure data.}
 \label{fig:final_summary}
 \end{figure}
+\clearpage
+\endgroup
 
 \begin{figure}[H]
 \centering
